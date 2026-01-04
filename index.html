@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Cecytem Plantel Cuautitlán</title>
+
+    <style>
+        /* ===== FONDO ANIMADO ===== */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(45deg, black, #178501, black);
+            background-size: 400% 400%;
+            animation: moverFondo 15s ease infinite;
+        }
+
+        @keyframes moverFondo {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .overlay {
+            background-color: rgba(0, 0, 0, 0.6);
+            min-height: 100vh;
+            padding: 18px;
+            box-sizing: border-box;
+        }
+
+        /* ====== ENCABEZADO ====== */
+        .header {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            border: 3px solid #169000;
+            background-color: rgba(0,0,0,0.0);
+            margin-bottom: 18px;
+        }
+
+        .header .titulo {
+            text-align: left;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            color: white;
+            text-shadow: 0 0 10px black;
+        }
+
+        .header p {
+            margin: 0;
+            color: white;
+            font-size: .9rem;
+        }
+
+        .meta {
+            text-align:right;
+            color: #d8ffd8;
+            font-size: .9rem;
+        }
+
+        .meta .hora {
+            font-weight:700;
+            display:block;
+        }
+
+        .meta .vistas {
+            font-size: .85rem;
+            color: #cfeecf;
+        }
+
+        /* ====== CONTENEDORES ====== */
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        /* ====== CUADROS ====== */
+        .materias, .temas-lista {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .item {
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 2px solid #178501;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: .22s;
+            min-height: 86px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .item small {
+            display:block;
+            margin-top:8px;
+            color:#bff2bf; /* corrección de mayúscula en hex */
+        }
+
+        /* ===== Accesibilidad: estilos de foco visibles sin alterar diseño ===== */
+        .item:focus,
+        .item:focus-visible,
+        .opcion:focus,
+        .opcion:focus-visible,
+        .boton:focus,
+        .boton:focus-visible {
+            outline: 3px solid rgba(25, 150, 25, 0.18);
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px rgba(25,150,25,0.06);
+        }
+
+        /* estilo para botones deshabilitados consistente */
+        .boton:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(0.15);
+        }
+
+        .item:hover {
+            background-color: rgba(0, 255, 0, .12);
+            border-color: #32ff32;
+            transform: translateY(-6px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .item h3, .item h4 {
+            margin: 0;
+            color: white;
+        }
+
+        /* ====== VISTAS ====== */
+        .vista { display: none; }
+        .vista.activo { display: block; }
+
+        /* ====== INFORMACIÓN DEL TEMA ====== */
+        .contenido-tema {
+            background-color: rgba(0,0,0,0.85);
+            padding: 18px;
+            color: white;
+            border: 2px solid #178501;
+            border-radius: 10px;
+        }
+
+        .boton {
+            margin-top: 14px;
+            background-color: #169000;
+            padding: 10px 16px;
+            border-radius: 20px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            min-width:44px;
+        }
+
+        .boton:hover { background-color: #0db300; }
+
+        .quiz-controls {
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            margin-top:12px;
+        }
+
+        .pregunta-card {
+            background: rgba(255,255,255,0.04);
+            border:1px solid #169000;
+            padding:14px;
+            border-radius:8px;
+            color:white;
+        }
+
+        .opcion {
+            background: rgba(255,255,255,0.03);
+            border:1px solid rgba(255,255,255,0.06);
+            padding:10px;
+            margin:8px 0;
+            border-radius:8px;
+            cursor:pointer;
+        }
+
+        .opcion:hover { background: rgba(0,255,0,0.08); }
+
+        .opcion.correct { border-color: #00cc44; background: rgba(0,204,68,0.08); }
+        .opcion.wrong { border-color: #ff4444; background: rgba(255,68,68,0.06); }
+
+        @media (max-width: 900px) {
+            .materias, .temas-lista { grid-template-columns: repeat(2, 1fr); }
+            .header { flex-direction:column; align-items:flex-start; gap:8px; }
+            .meta { text-align:left; }
+        }
+        @media (max-width: 480px) {
+            .materias, .temas-lista { grid-template-columns: 1fr; }
+            .header h1 { font-size:1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="overlay">
+    <div class="container">
+        <!-- ===== ENCABEZADO ===== -->
+        <div class="header">
+            <div class="titulo">
+                <h1>Cecytem Plantel Cuautitlán</h1>
+                <p>Materias y temas del segundo semestre</p>
+            </div>
+            <div class="meta">
+                <span class="hora" id="reloj">--:--:--</span>
+                <span class="vistas">Visitas: <strong id="visitas">0</strong></span>
+            </div>
+        </div>
+
+        <!-- ===== VISTA: MATERIAS ===== -->
+        <div id="vistaMaterias" class="vista activo materias"></div>
+
+        <!-- ===== VISTA: TEMAS ===== -->
+        <div id="vistaTemas" class="vista">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                <button class="boton" onclick="volverMaterias()">← Volver a materias</button>
+                <button class="boton" onclick="abrirQuizMateria()">Abrir cuestionario</button>
+                <h2 id="tituloTemas" style="color:white;text-align:center;margin:0 6px;"></h2>
+            </div>
+            <div id="listaTemas" class="temas-lista"></div>
+        </div>
+
+        <!-- ===== VISTA: INFORMACIÓN DEL TEMA ===== -->
+        <div id="vistaInfo" class="vista">
+            <button class="boton" onclick="volverTemas()">← Volver a temas</button>
+            <div id="contenidoInfo" class="contenido-tema" style="margin-top:14px;"></div>
+        </div>
+
+        <!-- ===== VISTA: CUESTIONARIO ===== -->
+        <div id="vistaQuiz" class="vista">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                <button class="boton" onclick="cerrarQuiz()">← Volver</button>
+                <h2 id="tituloQuiz" style="color:white;margin:0;"></h2>
+                <div style="margin-left:auto;color:#dfffe0">
+                    Pregunta <span id="indicePregunta">0</span>/ <span id="totalPreguntas">0</span>
+                </div>
+            </div>
+
+            <div id="contenedorQuiz" class="pregunta-card"></div>
+
+            <div class="quiz-controls" id="controlesQuiz" style="margin-top:12px;">
+                <button class="boton" id="botonSiguiente" onclick="siguientePregunta()">Siguiente</button>
+                <button class="boton" onclick="terminarCuestionario()">Terminar</button>
+            </div>
+
+            <div id="resultadoQuiz" style="margin-top:14px;display:none;" class="contenido-tema"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+/* ==== DATOS: MATERIAS, TEMAS Y CUESTIONARIOS (20 preguntas por materia) ==== */
+
+let materiaActual = "";
+let temaActual = "";
+let quizState = null;
+
+const datos = {
+    lengua: {
+        titulo: "Lengua y Comunicación II",
+        temas: {
+            Comentario: { nombre: "Comentario Critico", info: "Un comentario crítico es un texto u opinión en la que una persona analiza, interpreta y evalúa una obra, idea, situación o información. No se trata solo de dar una opinión personal, sino de fundamentarla con argumentos, ejemplos y evidencias. Características de un comentario crítico:  <br>✔️ Analiza el contenido (qué dice, cómo lo dice, con qué intención). <br>✔️ Evalúa sus aciertos y errores. <br>✔️ Argumenta con razones y fundamentos, no solo gustos personales. <br>✔️ Propone reflexiones, mejoras o conclusiones. <br>¿Para qué sirve? Para comprender mejor un texto u obra. Para formar una opinión razonada. Para desarrollar pensamiento crítico. Ejemplo breve Si lees un artículo, un comentario crítico no sería “me gustó/no me gustó”, sino algo como: “El artículo explica claramente el problema del cambio climático, pero carece de datos actualizados, lo que debilita su argumento. Sin embargo, es útil para introducir el tema a lectores jóvenes.",
+                imagen:"img/PHOTO-2026-01-03-16-36-30.jpg"
+            },
+            Reseña: { nombre: "Reseña", info: "Una reseña es un texto breve en el que se describe, resume y opina sobre una obra, producto o evento (por ejemplo, un libro, película, obra de teatro, videojuego, restaurante, etc.). Su propósito es informar al lector sobre qué trata y evaluar su calidad. Características de una reseña: <br>✔️ Presenta la obra o tema (título, autor, contexto).<br>✔️ Resume lo más importante sin contarlo todo.<br>✔️ Analiza y opina con argumentos.<br>✔️ Evalúa sus aciertos y defectos.<br>✔️ Puede recomendar o no la obra.<br>Tipos de reseña <br>📚 Reseña descriptiva: solo informa y describe. <br>📝 Reseña crítica: además de describir, analiza y juzga.<br>Ejemplo breve:“La película presenta una historia emocionante y bien actuada, aunque el final resulta predecible. Aun así, es una buena opción para quienes disfrutan del drama.”", 
+                 imagen:"img/PHOTO-2026-01-03-21-23-43.jpg"
+            },
+            Habitos: { nombre: "Habitos Saludables", info: "Los hábitos saludables son conductas o costumbres que practicamos de manera regular y que ayudan a mantener nuestro cuerpo y mente en buen estado, mejoran la calidad de vida y previenen enfermedades. Algunos ejemplos de hábitos saludables:<br>🥗 Alimentarse bien: comer frutas, verduras, agua suficiente y evitar exceso de comida chatarra.<br>🏃‍♂️ Hacer actividad física: moverse, hacer ejercicio o practicar algún deporte.<br>😴 Dormir lo suficiente: descansar entre 7 y 9 horas.<br>🧠 Cuidar la mente y emociones: manejar el estrés, relajarse, hablar sobre lo que sentimos.<br>🧼 Higiene personal: lavarse las manos, cepillarse los dientes, bañarse.<br>🚫 Evitar conductas dañinas: como fumar, beber en exceso o el sedentarismo.",
+                imagen:"img/PHOTO-2026-01-03-21-23-43.jpg"
+             }
+        },
+        preguntas: [
+            {q:"¿Qué es un comentario crítico?", choices:["Resumen","Opinión fundamentada","Biografía","Resumen crítico"], a:1},
+            {q:"¿Qué no debe faltar en un comentario crítico?", choices:["Opinión sin argumento","Argumentos y evidencias","Sólo resumen","Lista de personajes"], a:1},
+            {q:"¿Cuál es la función de una reseña?", choices:["Contar toda la obra","Informar y evaluar","Traducir el texto","Crear un resumen matemático"], a:1},
+            {q:"¿Qué característica tiene una reseña crítica?", choices:["No opina","Opina y analiza","Sólo cita frases","Sólo datos biográficos"], a:1},
+            {q:"Hábitos saludables: ¿qué es importante para la mente?", choices:["Ignorar emociones","Manejar el estrés","Evitar dormir","Comer chatarra"], a:1},
+            {q:"Hábitos: ¿cuántas horas se recomienda dormir?", choices:["3-4","5-6","7-9","10-12"], a:2},
+            {q:"Comentario: ¿qué se evalúa?", choices:["Solo ortografía","Aciertos y errores","Formato del texto","Color de la portada"], a:1},
+            {q:"Reseña: ¿debe incluir recomendación?", choices:["Siempre","Nunca","Puede incluirla","Solo para libros"], a:2},
+            {q:"¿Qué NO es un hábito saludable?", choices:["Hacer ejercicio","Dormir 8 horas","Fumar","Comer frutas"], a:2},
+            {q:"Comentario: ¿qué aporta al lector?", choices:["Confusión","Opinión razonada","Publicidad","Resumen sin juicio"], a:1},
+            {q:"Reseña descriptiva: ¿qué hace?", choices:["Opina fuertemente","Solo informa","Cambia la obra","La reescribe"], a:1},
+            {q:"¿Una reseña crítica necesita evidencia?", choices:["Sí","No","Sólo en cine","Sólo en música"], a:0},
+            {q:"Hábitos: ¿qué ayuda al cuerpo?", choices:["Sedentarismo","Actividad física","Comer azúcar","No hidratarse"], a:1},
+            {q:"Comentario: ¿debe proponer mejoras?", choices:["Siempre","Nunca","A veces","Solo si es ciencia"], a:2},
+            {q:"Reseña: ¿qué incluye generalmente?", choices:["Resumen breve","Resumen extenso","Transcripción","Biografía completa"], a:0},
+            {q:"Hábitos: higiene incluye:", choices:["Lavarse manos","Ignorar higiene","Dejar de bañarse","Dormir menos"], a:0},
+            {q:"Comentario: ¿es lo mismo que opinión personal sin argumentos?", choices:["Sí","No"], a:1},
+            {q:"Reseña: ¿puede recomendar la obra?", choices:["Sí","No"], a:0},
+            {q:"Hábitos: ¿qué evitar?", choices:["Evitar fumar","Evitar frutas","Evitar ejercicio","Evitar dormir"], a:0},
+            {q:"Comentario: ¿sirve para desarrollar qué?", choices:["Pensamiento crítico","Sólo entretener","Vender libros","Contar historias"], a:0}
+        ]
+    },
+
+    ingles: {
+        titulo: "Inglés II",
+        temas: {
+            Auxiliary: { nombre: "Auxiliary Verbs", info: "en inglés (auxiliary verbs).Se utilizan para formar tiempos verbales, preguntas, negaciones y estructuras gramaticales especiales. No tienen significado propio fuerte; ayudan al verbo principal.<br>do/does: She does run<br> Endings (3ra persona he,she,is) dependiendo de la terminacion de el verbo se le agrega (s),(es),(ies),ejemplo play(plays)",
+                imagen:""
+            },
+            Continuous: { nombre: "Past Continuous", info: "El Past Continuous (Pasado Continuo) es un tiempo verbal en inglés que se usa para hablar de acciones que estaban ocurriendo en un momento específico del pasado.<br>✔️ Estructura<br>Sujeto + was / were + verbo con -ing I was playing<br>You / We / They were studying<br>He / She / It was watching<br>✔️ ¿Cuándo se usa? 1️⃣ Acciones en progreso en el pasado I was doing my homework at 8 pm. (Estaba haciendo la tarea a las 8.) 2️⃣ Dos acciones al mismo tiempo She was cooking while I was cleaning. (Ella estaba cocinando mientras yo limpiaba.) 3️⃣ Acción interrumpida por otra (Past Continuous + Past Simple) I was sleeping when the phone rang. (Estaba durmiendo cuando sonó el teléfono.) <br>✔️ Forma negativa wasn’t / weren’t + verbo-ing They weren’t playing. He wasn’t listening. <br>✔️ Forma interrogativa Was / Were + sujeto + verbo-ing? Was she reading? Were they running?",
+                imagen:"img/PHOTO-2026-01-03-21-43-26.jpg"
+            },
+            Simple: { nombre: "Past Simple", info: "El Past Simple (Pasado Simple) en inglés se usa para hablar de acciones terminadas en el pasado <br>✔️ ¿Cuándo se usa? 1️⃣ Acciones que ya terminaron I visited my grandma yesterday. (Visité a mi abuela ayer.) 2️⃣ Eventos en una secuencia He woke up, got dressed and left. (Se despertó, se vistió y se fue.) 3️⃣ Hechos pasados  The Aztecs built great cities. (Los aztecas construyeron grandes ciudades.) <br>✔️ Estructura <br>🔹 Afirmativa  Sujeto + verbo en pasado Con verbos regulares → -edplay → played walk → walked Con verbos irregulares → cambia la forma go → went see → saw buy → bought She watched TV. They went to school. <br>🔹 Negativa did not (didn’t) + verbo base I didn’t go. She didn’t eat.     <br>🔹 Interrogativa Did + sujeto + verbo base? Did you study? Did he play?",
+                imagen:"img/PHOTO-2026-01-03-21-43-26.jpg"
+            },
+            as: { nombre: "As....As", info: "La estructura as … as en inglés se usa para comparar dos cosas diciendo que son iguales (o casi iguales) en alguna característica. ✔️ ¿Para qué se ocupa “as … as”? 👉 Para decir “tan … como”. 🔹 Forma básica as + adjetivo + as She is as tall as her brother. (Ella es tan alta como su hermano.) This exercise is as easy as the other one. (Este ejercicio es tan fácil como el otro.) ❌ Forma negativa Cuando NO son iguales usamos: not as … as = “no tan … como” He is not as fast as me. (No es tan rápido como yo.) This movie is not as interesting as the book. (Esta película no es tan interesante como el libro.) ✔️ También se usa con cantidad as many … as = tantos como I have as many books as you. as much … as = tanto como She has as much money as him. as little / as few as para poco We have as little time as they do.",
+                imagen:"img/PHOTO-2026-01-03-21-40-41.jpg"
+            }
+        },
+        preguntas: [
+            {q:"Auxiliary: ¿para qué sirven?", choices:["Formar tiempos y preguntas","Ser sujeto","Ser objeto","Nada"], a:0},
+            {q:"Auxiliary: do/does se usa para:", choices:["Formar preguntas y negaciones","Indicar pasado continuo","Modificar adjetivos","Como adverbio"], a:0},
+            {q:"Past Continuous: estructura básica", choices:["was/were + verbo-ing","did + verbo","have + verbo","will + verbo"], a:0},
+            {q:"Past Continuous: se usa para:", choices:["Acciones en progreso en el pasado","Hechos futuros","Rutinas","Reglas gramaticales"], a:0},
+            {q:"Past Simple: acción terminada en:", choices:["El pasado","El futuro","El presente","Nunca"], a:0},
+            {q:"Past Simple interrogativa", choices:["Did + sujeto + verbo base","Was + sujeto + verbo-ing","Have + sujeto + verbo","Do + sujeto + verbo-ing"], a:0},
+            {q:"As...as significa:", choices:["Tan...como","Más que","Menos que","Igual que siempre"], a:0},
+            {q:"Not as...as significa:", choices:["No tan...como","Tan...como","Más rápido","Menos interesante"], a:0},
+            {q:"As many...as se refiere a:", choices:["Cantidad (plural)","Tiempo","Lugar","Modo"], a:0},
+            {q:"Auxiliary: verbos auxiliares fuertes en significado?", choices:["No tienen significado fuerte","Siempre significan acción","Son sustantivos","Son adjetivos"], a:0},
+            {q:"Past Continuous negativo", choices:["wasn't / weren't + verbo-ing","didn't + verbo-ing","not + verbo","no + verbo-ing"], a:0},
+            {q:"Past Simple: verbo irregular 'go' en pasado:", choices:["went","goed","gone","goes"], a:0},
+            {q:"As much...as se usa con:", choices:["Sustantivos incontables","Sustantivos contables","Adjetivos","Verbos"], a:0},
+            {q:"Auxiliary: does se usa con:", choices:["He/She/It","I/We/You/They","Todos los sujetos","Solo plural"], a:0},
+            {q:"Past Continuous: acción interrumpida por:", choices:["Past Simple","Future Simple","Present Simple","Present Continuous"], a:0},
+            {q:"Past Simple negativo", choices:["didn't + verbo base","wasn't + verbo-ing","no + verbo","haven't + verbo"], a:0},
+            {q:"As...as con adjetivos: ejemplo correcto:", choices:["She is as tall as him","She is as tall as hims","She is so tall","She taller as him"], a:0},
+            {q:"Auxiliary: 'do' en afirmativa", choices:["No se usa para formar el tiempo simple afirmativo","Se usa siempre","Es obligatorio","Solo en futuro"], a:0},
+            {q:"Past Simple: 'They (go) to school yesterday' correcto:", choices:["went","go","gone","goes"], a:0},
+            {q:"As...as se puede usar con cantidad?", choices:["Sí, as many/as much as","No","Solo con adjetivos","Solo en pasado"], a:0}
+        ]
+    },
+
+    matematicas: {
+        titulo: "Matemáticas II",
+        temas: {
+            LenguajeMatematico: { nombre: "Lenguaje Matematico", info: "El lenguaje matemático es un sistema de símbolos, reglas y notaciones que se utilizan para expresar ideas. Características:<br>Se caracteriza por el uso de símbolos, diagramas, fórmulas y demostraciones. Permite describir conceptos complejos y resolver problemas de manera eficiente. <br>Polinomio: Conjunto de monomios.<br>Monomio: Estructura compuesta por una literal, incógnita, exponente y un signo. Partes de un polinomio: <br>Ejemplo: −3x² Signo: − <br>Coeficiente: 3 <br>Incógnita (literal): x <br>Exponente: 2 Un polinomio es una expresión algebraica construida a partir de sumas y productos de términos conocidos como monomios.",
+                imagen:"img/PHOTO-2026-01-04-15-00-15.jpg"
+            },
+            Suma: { nombre: "Suma de Polinomios", info: "La suma de polinomios consiste en combinar los términos semejantes (los que tienen la misma variable y el mismo exponente) y sumar sus coeficientes.<br>✔️ Pasos para sumar polinomios 1️⃣ Escribe los polinomios. 2️⃣ Identifica los términos semejantes. 3️⃣ Suma los coeficientes. 4️⃣ Mantén la misma variable y exponente.<br>✔️ Ejemplo 1 (3x+2)+(4x+5)(3x+2)+(4x+5) Sumamos términos semejantes:3+4x=7x3x+4x=7x2+5=72+5=7 Resultado:7x+7 7x+7",
+                imagen:"img/PHOTO-2026-01-04-15-04-53.jpg"
+            },
+            Resta: { nombre: "Resta de Polinomios", info: "La resta de polinomios es una operación algebraica que consiste en sustraer un polinomio de otro trabajando con términos semejantes, es decir, aquellos que tienen la misma variable y el mismo exponente.<br>Para realizarla correctamente se aplica el signo negativo al segundo polinomio, lo que implica cambiar el signo de cada uno de sus términos, y luego se procede a sumar el resultado, porque restar equivale a sumar el opuesto.<br>Es importante mantener ordenados los polinomios, generalmente de mayor a menor grado, para identificar fácilmente los términos semejantes y evitar errores.<br>En la resta solo cambian los coeficientes, mientras que las variables y los exponentes permanecen iguales.<br>Muchas veces la operación se escribe en forma vertical para alinear los términos que se van a operar.<br>La resta de polinomios se basa en la propiedad distributiva y es fundamental en la simplificación algebraica, resolución de ecuaciones, manipulación de expresiones y estudio de funciones polinómicas en niveles más avanzados de matemáticas.",
+                 imagen:"img/PHOTO-2026-01-04-15-04-53.jpg"
+            },
+            Multiplicacion: { nombre: "Multiplicacion de Polinomios", info: "La multiplicación de polinomios consiste en obtener un nuevo polinomio al multiplicar cada término del primer polinomio por cada término del segundo.<br>Para realizarla correctamente se utiliza la propiedad distributiva, es decir, cada término debe multiplicarse con todos los términos del otro polinomio.<br>Cuando se multiplican términos algebraicos, se multiplican los coeficientes y se sumarán los exponentes de las variables iguales siguiendo las leyes de los exponentes.<br>Al finalizar la multiplicación, es necesario sumar o reducir los términos semejantes, es decir, los que tienen la misma variable y el mismo exponente, para simplificar la expresión.<br>Esta operación es muy importante en el álgebra porque permite desarrollar binomios, trinomios y expresiones más complejas, además de ser base para factorización, ecuaciones y problemas matemáticos avanzados.<br>También es fundamental para comprender identidades notables como el cuadrado de un binomio o el producto de binomios conjugados.",
+            imagen:"img/PHOTO-2026-01-04-15-05-41.jpg"
+            },
+            NumerosReales: { nombre: "Numeros Reales", info: "Los números reales forman el conjunto más amplio usado en matemáticas escolares y científicas porque permiten representar valores continuos y exactos.<br>Incluyen todos los números que pueden escribirse como un número decimal, ya sea finito o infinito.<br>En la recta numérica, los números reales permiten ubicar cualquier punto, lo que facilita medir distancias, representar temperaturas, velocidades, tiempo y magnitudes físicas.<br>Dentro de los reales, los números racionales pueden escribirse como razón de dos enteros (por ejemplo 3/4 o −5/2) y los irracionales no pueden expresarse como fracción (por ejemplo √7, π o e).<br>Los números reales también permiten definir intervalos, como los cerrados [a,b], abiertos (a,b) y semicerrados, que se usan en funciones y análisis matemático.<br>En operaciones, los números reales cumplen propiedades como cierre (el resultado de sumar o multiplicar reales sigue siendo real), existencia de opuesto y recíproco, y orden total, lo que significa que cualquier par de números reales puede compararse.<br>Gracias a estas características, los números reales constituyen la base de gran parte del álgebra, la geometría analítica, la física y el cálculo.",
+            imagen:"img/PHOTO-2026-01-04-15-06-50.jpg"
+            },
+            NumerosPrimos: { nombre: "Numeros Primos", info: "NÚMEROS PRIMOS<br>Los números primos son aquellos números naturales mayores que 1 que únicamente tienen dos divisores positivos: el 1 y ellos mismos.<br>Esto significa que no pueden dividirse exactamente entre ningún otro número sin dejar residuo. Ejemplos de números primos son: 2, 3, 5, 7, 11, 13, 17…<br>El número 2 es el único número primo par; todos los demás primos son impares.<br>El número 1 NO es primo porque solo tiene un divisor.<br>Los números primos son muy importantes porque todos los números compuestos (no primos) pueden descomponerse como producto de números primos; esto se llama descomposición en factores primos y es fundamental en aritmética y álgebra.<br>Además, los números primos se utilizan en criptografía, seguridad digital y distintos campos de las matemáticas avanzadas",
+            imagen:"img/PHOTO-2026-01-04-15-07-27.jpg"
+            },
+            MCD: { nombre: "Maximo comun Divisor", info: "MÁXIMO COMÚN DIVISOR (MCD)<br>El Máximo Común Divisor es el número más grande que puede dividir de manera exacta a dos o más números sin dejar residuo.<br>Se usa para simplificar fracciones, resolver problemas de divisibilidad y trabajar con factores comunes.<br>Una forma de encontrarlo es mediante la descomposición en factores primos: se escriben los números como producto de primos y se multiplican los factores comunes con su menor exponente.<br>Otra manera es mediante el algoritmo de Euclides, que consiste en dividir y usar los residuos hasta llegar a cero, siendo el último divisor el MCD.<br>El MCD ayuda a reducir expresiones matemáticas, encontrar divisiones exactas y resolver problemas con medidas o reparticiones equitativas.",
+            imagen:"img/PHOTO-2026-01-04-15-08-49.jpg"
+            },
+            mcd: { nombre: "Minimo Comun Multiplo", info: "MÍNIMO COMÚN MÚLTIPLO (MCM)<br>El Mínimo Común Múltiplo es el número más pequeño que es múltiplo común de dos o más números, es decir, un número que todos alcanzan al multiplicarse pero que es el menor posible.<br>Se utiliza para sumar o restar fracciones con diferente denominador, coordinar tiempos repetitivos, ciclos o situaciones donde se necesita un valor común compartido por varios números.<br>Para calcularlo se usan los factores primos, tomando los factores comunes y no comunes con su mayor exponente, y luego multiplicándolos.<br>También puede obtenerse listando múltiplos, aunque este método es menos práctico para números grandes.<br>El MCM es una herramienta esencial en aritmética, álgebra básica y en la resolución de problemas cotidianos relacionados con tiempos, medidas o sincronización de eventos.",
+            imagen:"img/PHOTO-2026-01-04-15-09-27.jpg"
+            }
+        },
+        preguntas: [
+            {q:"¿Qué es un monomio?", choices:["Producto de polinomios","Elemento con coeficiente, literal y expoente","Suma de términos","Un número primo"], a:1},
+            {q:"Suma de polinomios: qué se suman", choices:["Coeficientes de términos semejantes","Exponentes","Variables","Todo por separado"], a:0},
+            {q:"Resta de polinomios: paso clave", choices:["Cambiar signos del segundo y sumar","Multiplicar todo por -1","Dividir por 2","Ignorar signos"], a:0},
+            {q:"Multiplicación: qué se hace con exponentes iguales", choices:["Se suman","Se restan","Se multiplican","No cambian"], a:0},
+            {q:"Número primo: tiene divisores", choices:["Sólo 1 y sí mismo","Todos los números","Dos divisores más","Ninguno"], a:0},
+            {q:"MCD sirve para:", choices:["Simplificar fracciones","Multiplicar números","Sumar matrices","Dividir polinomios"], a:0},
+            {q:"MCM es:", choices:["Mínimo común múltiplo","Máximo comun divisor","Solo para primos","Un polinomio"], a:0},
+            {q:"Número 1 es primo?", choices:["No","Sí"], a:0},
+            {q:"Polinomio: conjunto de", choices:["Monomios","Primos","Factores","Matrices"], a:0},
+            {q:"Al multiplicar monomios, coeficientes se:", choices:["Multiplican","Suman","Dividen","Restan"], a:0},
+            {q:"Para restar polinomios se aplica:", choices:["Signo negativo al segundo y sumar","Multiplicar por -1 solo el primero","Ignorar el segundo","Sumar los signos"], a:0},
+            {q:"MCD mediante Euclides usa:", choices:["Divisiones sucesivas","Suma repetida","Multiplicación","Potencias"], a:0},
+            {q:"Ejemplo de número primo", choices:["13","12","1","0"], a:0},
+            {q:"Monomio -3x^2: coeficiente es", choices:["3","-3","2","x"], a:1},
+            {q:"Polinomio ordenado por grado facilita", choices:["Identificar términos semejantes","Calcular determinantes","Escribir en binario","Hacer reseñas"], a:0},
+            {q:"Suma (3x+2)+(4x+5) resultado", choices:["7x+7","12x+7","7x+5","3x+4x"], a:0},
+            {q:"Al multiplicar, después hay que:", choices:["Reducir términos semejantes","Dividir exponentes","Sumar coeficientes","Eliminar variables"], a:0},
+            {q:"Número real incluye:", choices:["Racionales e irracionales","Solo racionales","Solo enteros","Solo negativos"], a:0},
+            {q:"MCM se usa para:", choices:["Sumar fracciones con distinto denominador","Restar matrices","Multiplicar polinomios","Encontrar primos"], a:0},
+            {q:"Descomposición en factores primos ayuda a:", choices:["Calcular MCD y MCM","Hacer reseñas","Formar comentarios","Traducir"], a:0}
+        ]
+    },
+
+    codifica: {
+        titulo: "Codifica Software",
+        temas: {
+            Clave: { nombre: "Clave Primaria", info: "Una clave primaria es un campo o conjunto de campos que identifica de forma única cada registro en una tabla de una base de datos.<br><br>No permite valores repetidos ni valores nulos (NULL).<br><br>Sirve para garantizar la integridad de los datos y evitar duplicados.<br><br>Permite relacionar una tabla con otras mediante claves foráneas.<br><br>Puede estar formada por un solo campo (clave primaria simple) o por varios campos (clave primaria compuesta).<br><br>Es fundamental para organizar, buscar y mantener la consistencia de la información dentro de una base de datos.<br><br>Se utiliza comúnmente en sistemas de gestión de bases de datos como MySQL, PostgreSQL y SQL Server.<br><br>Ayuda a mejorar el rendimiento en consultas y operaciones sobre la tabla.<br><br>",
+            imagen:"img/PHOTO-2026-01-04-15-26-55.jpg"
+        },
+            funciones: { nombre: "Estructura del Control Condicional Compuesta", info: "La estructura de control condicional compuesta (if, else) se utiliza para ejecutar diferentes bloques de código según el resultado de una condición lógica.<br><br>Primero se evalúa la condición establecida en el if.<br><br>Si la condición es verdadera, el programa ejecuta el bloque de instrucciones del if.<br><br>Si la condición es falsa, el programa ejecuta el bloque de instrucciones del else.<br><br>Solo uno de los dos bloques se ejecuta en cada evaluación.<br><br>La condición puede formarse con operadores relacionales como mayor que, menor que, igual o diferente.<br><br>También puede combinarse con operadores lógicos como AND, OR y NOT.<br><br>Puede anidarse, es decir, contener otros if, else dentro de sus bloques para evaluar más casos.<br><br>Permite que un programa responda a distintas situaciones sin ejecutar todas las instrucciones.<br><br>Es muy utilizada para validar datos, controlar accesos y tomar decisiones automáticas en los programas.<br><br>",
+                imagen:"img/PHOTO-2026-01-04-15-30-37.jpg"
+             },
+            arreglos: { nombre: "Creacion DE Base de datos", info: "La creación de una base de datos permite almacenar y administrar grandes cantidades de información de manera eficiente.<br><br>Antes de crearla, se analizan las necesidades del sistema y los datos que se van a manejar.<br><br>Se diseña un modelo de datos que define cómo se relaciona la información entre sí.<br><br>Las tablas se crean con campos específicos y tipos de datos adecuados a la información que guardarán.<br><br>Se establecen restricciones para asegurar la integridad de los datos, como claves primarias y foráneas.<br><br>También se pueden aplicar reglas para evitar errores, como valores únicos o campos obligatorios.<br><br>La base de datos se gestiona mediante un sistema gestor de bases de datos (SGBD).<br><br>Permite realizar operaciones como insertar, consultar, actualizar y eliminar datos.<br><br>Facilita el acceso rápido a la información y mejora el rendimiento de las aplicaciones.<br><br>Es esencial para garantizar la organización, seguridad y confiabilidad de los datos.<br><br>",
+            imagen:"img/PHOTO-2026-01-04-15-35-19.jpg"
+             }
+        },
+        preguntas: [
+            {q:"¿Qué es un if?", choices:["Estructura condicional","Bucle","Tipo de dato","Variable"], a:0},
+            {q:"for se usa para:", choices:["Repetir con conteo","Condicionar","Declarar funciones","Almacenar datos"], a:0},
+            {q:"Funciones permiten:", choices:["Reutilizar código","Evitar todo","Crear variables globales siempre","Hacer reseñas"], a:0},
+            {q:"Parámetro es:", choices:["Valor que recibe una función","Variable global","Bucle infinito","Un arreglo"], a:0},
+            {q:"Arreglo es:", choices:["Colección ordenada","Estructura condicional","Una función","Un comentario"], a:0},
+            {q:"Eliminar elemento de arreglo:", choices:["splice/pop/filter (según caso)","if/else","for-in","return"], a:0},
+            {q:"Retornar en función sirve para:", choices:["Devolver un resultado","Imprimir siempre","Terminar programa","Sumar elementos"], a:0},
+            {q:"Bucles infinitos ocurren si:", choices:["No hay condición de salida","Siempre hay condición","Solo en funciones","Nunca ocurren"], a:0},
+            {q:"Modularidad consiste en:", choices:["Separar en partes pequeñas","Poner todo en un archivo","Evitar comentarios","Usar variables globales"], a:0},
+            {q:"Parámetros y argumentos: diferencia", choices:["Parámetros definen, argumentos pasan valores","Lo mismo","Argumentos definen","Parámetros son arreglos"], a:0},
+            {q:"¿Qué es debugging?", choices:["Depurar errores","Crear errores","Imprimir la pantalla","Sumar arreglos"], a:0},
+            {q:"return sin valor devuelve:", choices:["undefined (JS) u equivalente","0","-1","null siempre"], a:0},
+            {q:"Método para recorrer arreglo", choices:["for / forEach / for..of","if/else","switch","try/catch"], a:0},
+            {q:"Estructura switch sirve para:", choices:["Seleccionar entre múltiples casos","Repetir indefinidamente","Declarar arrays","Crear funciones"], a:0},
+            {q:"Funciones puras no deben tener:", choices:["Efectos secundarios","Parámetros","Return","Nombre"], a:0},
+            {q:"Qué evita duplicación de código", choices:["Funciones y módulos","Comentarios largos","Variables globales","Bucles"], a:0},
+            {q:"Array push añade en:", choices:["Final del arreglo","Inicio","Medio siempre","No añade"], a:0},
+            {q:"Método para copiar un arreglo (no referencias)", choices:["slice / spread","push only","pop","shift"], a:0},
+            {q:"Qué es una estructura de control", choices:["If, for, while, etc.","Funciones","Arreglos","Bases de datos"], a:0},
+            {q:"Bucle while requiere", choices:["Condición que eventualmente sea falsa","Ser infinito","Tener un return","Usar funciones"], a:0}
+        ]
+    },
+
+    implementa: {
+        titulo: "Implementa Software",
+        temas: {
+            Base: { nombre: "Base de Datos", info: "Una base de datos es un conjunto organizado de información que se almacena de manera estructurada para que pueda ser guardada, consultada, actualizada y eliminada fácilmente.<br><br>Las bases de datos se usan en casi todos los sistemas digitales, como páginas web, aplicaciones móviles, escuelas, hospitales, bancos y empresas.<br><br>Características principales:<br>Permiten almacenar grandes cantidades de datos.<br>Organizan la información para facilitar su búsqueda.<br>Reducen errores y evitan datos duplicados.<br>Ofrecen seguridad y control de acceso a la información.<br>Permiten trabajar con los datos de forma rápida y eficiente.<br><br>Elementos básicos de una base de datos:<br>Tabla: estructura donde se guardan los datos, similar a una hoja de cálculo.<br>Registro: cada fila de la tabla, representa un conjunto completo de datos.<br>Campo: cada columna de la tabla, indica un tipo de información específica.<br>Clave primaria: dato único que identifica a cada registro.<br><br>Tipos de bases de datos:<br>Relacionales: organizan los datos en tablas relacionadas entre sí (ejemplo: MySQL, SQL Server).<br>No relacionales (NoSQL): almacenan datos en documentos o colecciones (ejemplo: MongoDB).<br>Locales: funcionan en una sola computadora.<br>En la nube: se accede a ellas mediante internet.<br><br>Importancia de las bases de datos:<br>Permiten guardar información de manera ordenada.<br>Facilitan la administración de grandes volúmenes de datos.<br>Son esenciales para el funcionamiento de sistemas y aplicaciones modernas.<br><br>",
+            imagen:"img/PHOTO-2026-01-04-15-16-43.jpg"
+            },
+            MySql: { nombre: "MySql", info: "MySQL es un sistema gestor de bases de datos relacional (SGBD) que se utiliza para crear, administrar y consultar bases de datos de forma eficiente.<br><br>MySQL funciona usando el lenguaje SQL (Structured Query Language), el cual permite trabajar con los datos almacenados en tablas.<br><br>Características principales de MySQL:<br>Es un software libre y de código abierto.<br>Organiza la información en tablas relacionadas entre sí.<br>Es rápido y eficiente para manejar grandes cantidades de datos.<br>Es muy usado en páginas web y aplicaciones.<br>Funciona en diferentes sistemas operativos como Windows, Linux y macOS.<br><br>Elementos que usa MySQL:<br>Base de datos: conjunto de tablas relacionadas.<br>Tabla: estructura donde se almacenan los datos.<br>Registro: cada fila de una tabla.<br>Campo: cada columna de la tabla.<br>Clave primaria: identifica de forma única a cada registro.<br><br>¿Para qué se usa MySQL?<br>Guardar información de usuarios.<br>Administrar calificaciones, ventas o inventarios.<br>Crear sistemas de registro y control.<br>Desarrollar sitios web dinámicos.<br><br>Ventajas de MySQL:<br>Fácil de aprender y usar.<br>Alta seguridad y estabilidad.<br>Compatible con muchos lenguajes como PHP, Java y Python.<br><br>",
+            imagen:"img/PHOTO-2026-01-04-15-17-23.jpg"
+            },
+            Herramienta: { nombre: "Herramientas para deteccion de errores en base de datos", info: "Las herramientas para detección de errores en bases de datos sirven para identificar fallos, inconsistencias, problemas de rendimiento y errores de seguridad en los datos o en el sistema gestor de bases de datos.<br><br>Estas herramientas ayudan a mantener la integridad, confiabilidad y buen funcionamiento de la base de datos.<br><br>Principales tipos de herramientas para detección de errores:<br><br>1. Herramientas de validación de datos:<br>Verifican que los datos ingresados sean correctos y coherentes.<br>Detectan valores duplicados, nulos o fuera de rango.<br>Ayudan a mantener la integridad de la información.<br><br>2. Herramientas de monitoreo:<br>Analizan el rendimiento de la base de datos.<br>Detectan consultas lentas o errores de ejecución.<br>Ayudan a identificar fallos en tiempo real.<br><br>3. Herramientas de depuración (debugging):<br>Permiten revisar errores en consultas SQL.<br>Muestran mensajes de error detallados.<br>Ayudan a corregir instrucciones mal escritas.<br><br>4. Herramientas de auditoría:<br>Registran cambios realizados en la base de datos.<br>Detectan accesos no autorizados o modificaciones incorrectas.<br>Mejoran la seguridad de la información.<br><br>Ejemplos de herramientas comunes:<br>MySQL Workbench: detecta errores en consultas SQL y revisa la estructura de la base de datos.<br>phpMyAdmin: muestra errores de sintaxis y problemas en tablas.<br>Logs del sistema: registran fallos y advertencias del servidor de base de datos.<br>CHECK y CONSTRAINTS: reglas que validan datos automáticamente.<br><br>Importancia de estas herramientas:<br>Previenen pérdida de información.<br>Mejoran el rendimiento del sistema.<br>Garantizan datos correctos y confiables.<br><br>",
+            imagen:"img/PHOTO-2026-01-04-15-18-37.jpg"
+            },
+            Pruebas: { nombre: "Tipo de Pruebas de software", info: "Los tipos de pruebas de software son procesos que se realizan para verificar que un programa funcione correctamente, detectar errores y asegurar la calidad del sistema antes de su uso final.<br><br>Tipos principales de pruebas de software:<br><br>1. Pruebas unitarias:<br>Verifican que cada parte pequeña del software funcione bien.<br>Se prueban funciones, métodos o módulos por separado.<br>Ayudan a detectar errores desde etapas tempranas.<br><br>2. Pruebas de integración:<br>Comprueban que los diferentes módulos del sistema trabajen correctamente juntos.<br>Detectan fallos en la comunicación entre componentes.<br><br>3. Pruebas de sistema:<br>Evalúan el funcionamiento completo del software.<br>Verifican que cumpla con los requisitos establecidos.<br><br>4. Pruebas de aceptación:<br>Se realizan para confirmar que el sistema satisface las necesidades del usuario.<br>Normalmente las ejecuta el cliente o usuario final.<br><br>5. Pruebas funcionales:<br>Revisan que las funciones del software hagan lo que deben hacer.<br>Se basan en los requisitos del sistema.<br><br>6. Pruebas no funcionales:<br>Evalúan aspectos como rendimiento, seguridad y usabilidad.<br>Miden qué tan rápido, seguro y fácil de usar es el sistema.<br><br>7. Pruebas de regresión:<br>Verifican que cambios o actualizaciones no afecten funciones existentes.<br>Se realizan después de corregir errores o agregar nuevas funciones.<br><br>8. Pruebas de rendimiento:<br>Analizan la velocidad, estabilidad y capacidad del sistema bajo carga.<br>Detectan cuellos de botella.<br><br>Importancia de las pruebas de software:<br>Reducen errores y fallas.<br>Mejoran la calidad del producto.<br>Aseguran un buen funcionamiento antes de su entrega.<br><br>",
+            imagen:"img/PHOTO-2026-01-04-15-19-01.jpg"
+            }
+        },
+        preguntas: [
+            {q:"Base de datos: ¿qué es tabla?", choices:["Estructura donde guardar datos","Un programa","Un servidor","Un lenguaje"], a:0},
+            {q:"Clave primaria sirve para:", choices:["Identificar registros","Sumar columnas","Crear backups","Indexar imágenes"], a:0},
+            {q:"MySQL usa:", choices:["SQL","Python","CSS","HTML"], a:0},
+            {q:"Herramientas de monitoreo ayudan a:", choices:["Detectar consultas lentas","Escribir reseñas","Editar videos","Crear música"], a:0},
+            {q:"Pruebas unitarias verifican:", choices:["Partes pequeñas del software","El sistema completo","Solo UI","Solo documentación"], a:0},
+            {q:"Pruebas de integración verifican:", choices:["Que módulos trabajen juntos","Solo la base de datos","Solo el frontend","Nada"], a:0},
+            {q:"Auditoría en BD sirve para:", choices:["Registrar cambios y accesos","Borrar datos","Modificar tablas","Formatear disco"], a:0},
+            {q:"NoSQL es:", choices:["Modelo de BD no relacional","Tipo de CPU","Lenguaje de programación","Un navegador"], a:0},
+            {q:"Backup es:", choices:["Copia de seguridad","Tipo de consulta","Índice","Trigger"], a:0},
+            {q:"CHECK y CONSTRAINTS sirven para:", choices:["Validar datos","Aumentar tamaño de BD","Crear UI","Reducir memoria"], a:0},
+            {q:"Pruebas de rendimiento se enfocan en:", choices:["Velocidad y carga","Ortografía","Diseño gráfico","Sonido"], a:0},
+            {q:"phpMyAdmin es:", choices:["Interfaz web para MySQL","Editor de fotos","Lenguaje","Servidor"], a:0},
+            {q:"Logs en BD muestran:", choices:["Errores y advertencias","Colores","Fuentes","Tamaños"], a:0},
+            {q:"Índice en BD mejora:", choices:["Velocidad de búsqueda","Tamaño del disco","Diseño","Sonido"], a:0},
+            {q:"Transacción en BD asegura:", choices:["Atomicidad","Velocidad","Colores","Diseño"], a:0},
+            {q:"Roll back sirve para:", choices:["Deshacer cambios en transacción","Acelerar queries","Crear tablas","Borrar índices"], a:0},
+            {q:"Pruebas de regresión buscan:", choices:["Que cambios no rompan funcionalidades","Borrar historia","Sumar archivos","Modificar UI"], a:0},
+            {q:"Replica en BD sirve para:", choices:["Disponibilidad y copia","Diseño","Estética","Sonido"], a:0},
+            {q:"Normalización busca:", choices:["Evitar redundancia","Duplicar datos","Aumentar errores","Eliminar tablas"], a:0},
+            {q:"Constraint UNIQUE evita:", choices:["Duplicados en campo","Nulos","Índices","Backups"], a:0}
+        ]
+    }
+};
+
+/* ============= CONTADORES LOCALES (visitas simples) ============= */
+/* Usaremos localStorage para un contador simple por navegador */
+const VISITAS_KEY = "cecytem_visitas_simple_v1";
+function incrementarVisitas() {
+    try {
+        let v = parseInt(localStorage.getItem(VISITAS_KEY) || "0", 10) || 0;
+        v++;
+        localStorage.setItem(VISITAS_KEY, v);
+        document.getElementById("visitas").innerText = v;
+    } catch (e) {
+        document.getElementById("visitas").innerText = "N/A";
+    }
+}
+
+/* ============= RELOJ EN TIEMPO REAL ============= */
+function startReloj() {
+    function pad(n){return n<10?"0"+n:n;}
+    function tick(){
+        const d = new Date();
+        const s = pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+        document.getElementById("reloj").innerText = s;
+    }
+    tick();
+    setInterval(tick,1000);
+}
+
+/* ============= LÓGICA DE NAVEGACIÓN Y VISTAS ============= */
+
+function cargarMaterias() {
+    let html = "";
+    for (let mat in datos) {
+        html += `
+            <div class="item" onclick="mostrarTemas('${mat}')">
+                <h3>${datos[mat].titulo}</h3>
+            </div>
+        `;
+    }
+    document.getElementById("vistaMaterias").innerHTML = html;
+}
+
+function mostrarTemas(materia) {
+    materiaActual = materia;
+    document.getElementById("vistaMaterias").classList.remove("activo");
+    document.getElementById("vistaTemas").classList.add("activo");
+
+    document.getElementById("tituloTemas").innerText = datos[materia].titulo;
+
+    let html = "";
+    for (let t in datos[materia].temas) {
+        html += `
+            <div class="item" onclick="mostrarInfo('${t}')">
+                <h4>${datos[materia].temas[t].nombre}</h4>
+            </div>
+        `;
+    }
+
+    document.getElementById("listaTemas").innerHTML = html;
+}
+
+function mostrarInfo(tema) {
+    let info = datos[materiaActual].temas[tema];
+
+    document.getElementById("contenidoInfo").innerHTML = `
+        <h2 style="margin-top:0">${info.nombre}</h2>
+
+        <p style="line-height:1.6">${info.info}</p>
+
+        <img 
+            src="${info.imagen}" 
+            alt="${info.nombre}"
+            style="
+                width:100%;
+                max-width:500px;
+                display:block;
+                margin:20px auto 0;
+                border-radius:12px;
+                border:2px solid #178501;
+            "
+        >
+    `;
+
+    document.getElementById("vistaTemas").classList.remove("activo");
+    document.getElementById("vistaInfo").classList.add("activo");
+}
+
+
+
+function volverTemas() {
+    document.getElementById("vistaInfo").classList.remove("activo");
+    document.getElementById("vistaTemas").classList.add("activo");
+}
+
+function volverMaterias() {
+    document.getElementById("vistaTemas").classList.remove("activo");
+    document.getElementById("vistaMaterias").classList.add("activo");
+}
+
+/* ============= CUESTIONARIO ============= */
+
+function abrirQuizMateria() {
+    if (!materiaActual) { alert("Seleccione primero una materia."); return; }
+    iniciarCuestionario(materiaActual);
+}
+
+function iniciarCuestionario(materia) {
+    const preguntas = datos[materia].preguntas || [];
+    if (!preguntas.length) { alert("No hay preguntas para esta materia."); return; }
+
+    // preparar estado
+    quizState = {
+        materia,
+        preguntas: shuffleArray(preguntas).slice(0,20), // asegurar 20 si hubiera más
+        index: 0,
+        respuestas: [],
+        score: 0
+    };
+
+    document.getElementById("tituloQuiz").innerText = datos[materia].titulo + " — Cuestionario";
+    document.getElementById("totalPreguntas").innerText = quizState.preguntas.length;
+    document.getElementById("indicePregunta").innerText = (quizState.index+1);
+    document.getElementById("resultadoQuiz").style.display = "none";
+    document.getElementById("vistaTemas").classList.remove("activo");
+    document.getElementById("vistaQuiz").classList.add("activo");
+
+    renderPregunta();
+}
+
+function cerrarQuiz() {
+    quizState = null;
+    document.getElementById("vistaQuiz").classList.remove("activo");
+    document.getElementById("vistaTemas").classList.add("activo");
+}
+
+function renderPregunta() {
+    const cont = document.getElementById("contenedorQuiz");
+    if (!quizState) return;
+    const p = quizState.preguntas[quizState.index];
+    document.getElementById("indicePregunta").innerText = (quizState.index+1);
+    document.getElementById("totalPreguntas").innerText = quizState.preguntas.length;
+
+    let html = `<h3 style="margin-top:0;color:#e8ffe8">${escapeHtml(p.q)}</h3>`;
+    html += `<div>`;
+    p.choices.forEach((c,i)=>{
+        html += `<div class="opcion" role="button" tabindex="0" onclick="seleccionarOpcion(${i})" id="op_${i}">${escapeHtml(c)}</div>`;
+    });
+    html += `</div>`;
+    cont.innerHTML = html;
+
+    // desactivar siguiente hasta que responda
+    document.getElementById("botonSiguiente").disabled = true;
+    document.getElementById("botonSiguiente").style.opacity = 0.6;
+}
+
+function seleccionarOpcion(indice) {
+    if (!quizState) return;
+    const p = quizState.preguntas[quizState.index];
+    // Evitar re-selección
+    if (quizState.respuestas[quizState.index] !== undefined) return;
+
+    const opciones = Array.from(document.querySelectorAll("#contenedorQuiz .opcion"));
+    opciones.forEach((el, i) => {
+        el.classList.remove("correct","wrong");
+        el.style.pointerEvents = "none";
+    });
+
+    // marcar correcta/incorrecta
+    if (indice === p.a) {
+        opciones[indice].classList.add("correct");
+        quizState.score++;
+    } else {
+        opciones[indice].classList.add("wrong");
+        if (opciones[p.a]) opciones[p.a].classList.add("correct");
+    }
+
+    quizState.respuestas[quizState.index] = indice;
+
+    // permitir siguiente
+    document.getElementById("botonSiguiente").disabled = false;
+    document.getElementById("botonSiguiente").style.opacity = 1;
+}
+
+function siguientePregunta() {
+    if (!quizState) return;
+    if (quizState.index < quizState.preguntas.length - 1) {
+        quizState.index++;
+        renderPregunta();
+    } else {
+        terminarCuestionario();
+    }
+}
+
+function terminarCuestionario() {
+    if (!quizState) return;
+    const total = quizState.preguntas.length;
+    const score = quizState.score;
+    const porcentaje = Math.round((score/total)*100);
+
+    document.getElementById("resultadoQuiz").style.display = "block";
+    document.getElementById("resultadoQuiz").innerHTML = `
+        <h3>Resultado</h3>
+        <p>Aciertos: <strong>${score}</strong> / ${total} — <strong>${porcentaje}%</strong></p>
+        <p>Materia: <strong>${datos[quizState.materia].titulo}</strong></p>
+        <div style="margin-top:8px;">
+            <button class="boton" onclick="reiniciarCuestionario()">Repetir</button>
+            <button class="boton" onclick="cerrarQuiz()">Volver</button>
+        </div>
+    `;
+
+    // Guardar intento simple en localStorage (por materia)
+    try {
+        const key = "cecytem_quiz_hist_" + quizState.materia;
+        const hist = JSON.parse(localStorage.getItem(key) || "[]");
+        hist.push({ date: new Date().toISOString(), score, total });
+        localStorage.setItem(key, JSON.stringify(hist.slice(-20))); // mantener últimos 20
+    } catch (e) {
+        // ignore
+    }
+
+    // ocultar controles de navegación de pregunta al finalizar
+    document.getElementById("botonSiguiente").disabled = true;
+    document.getElementById("botonSiguiente").style.opacity = 0.5;
+}
+
+function reiniciarCuestionario() {
+    iniciarCuestionario(quizState.materia);
+}
+
+/* ============= UTILIDADES ============= */
+
+function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function escapeHtml(s) {
+    if (!s && s !== 0) return "";
+    return String(s).replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]; });
+}
+
+/* ============= INICIALIZACIÓN ============= */
+
+startReloj();
+incrementarVisitas();
+cargarMaterias();
+
+/* Exponer algunas funciones para botones inline (ya usadas en markup) */
+window.mostrarTemas = mostrarTemas;
+window.mostrarInfo = mostrarInfo;
+window.volverTemas = volverTemas;
+window.volverMaterias = volverMaterias;
+window.abrirQuizMateria = abrirQuizMateria;
+window.cerrarQuiz = cerrarQuiz;
+window.seleccionarOpcion = seleccionarOpcion;
+window.siguientePregunta = siguientePregunta;
+window.terminarCuestionario = terminarCuestionario;
+window.reiniciarCuestionario = reiniciarCuestionario;
+</script>
+</body>
+</html>
